@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <%- include('../partials/head_includes')%>
+    <style>
+        .form-select {
+            /*background-color: #d9f1ff;*/
+            border: 1px solid #ced4da;
+            padding: 0.375rem 0.75rem;
+        }
+        .text-end {
+            text-align: end;
+        }
+    </style>
+</head>
+<body onload="fetchdata()">
+<div class="page-inner">
+    <%-include('../partials/user_header')%>
+
+    <!-- contact-us-area start -->
+    <div class="container-fluid">
+        <div class="contact-us-area white-bg">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="#">Home</a></li>
+                            <li class="breadcrumb-item active">Checkout</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="container mt-4">
+                    <div class="card p-4">
+                        <h3 class="text-center">BOOKING DETAILS</h3>
+                        <form>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">First Name *</label>
+                                    <input type="text" class="form-control border" id="first_name" readonly required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Last Name *</label>
+                                    <input type="text" class="form-control border" id="last_name" readonly required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email Address *</label>
+                                    <input type="email" class="form-control border" id="email" readonly required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Mobile No. *</label>
+                                    <input type="text" class="form-control border" id="mobile" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Choose Date and Time</label>
+                                    <input type="datetime-local" class="form-control border" id="datetime" required>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+
+                    <div class="text-end mt-4">
+                        <h4> TOTAL:- <span id="total"></span></h4>
+                    </div>
+                    <div class="text-end mt-2">
+                        <button type="button" class="btn btn-danger mb-3 " onclick="PayNow()">PROCEED TO BOOK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- contact-us-area end -->
+
+    <%-include('../partials/footer')%>
+</div>
+<%- include('../partials/body_includes')%>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="/js/jquery.min.js"></script>
+<script src="/js/jquery-validation/dist/jquery.validate.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/cosmogicofficial/quantumalert@latest/minfile/quantumalert.js" charset="utf-8"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script>
+    async function fetchdata()
+    {
+        var res=await fetch('/user/showProfile');
+        res=await res.json();
+        var record=res.records[0];
+        //console.log(record);
+        document.getElementById('first_name').value=record.first_name;
+        document.getElementById("last_name").value=record.last_name;
+        document.getElementById("email").value=record.email;
+        document.getElementById("mobile").value=record.mobile;
+        var res=await fetch('/user/readcartdata');
+        res=await res.json();
+        var records=res.result;
+        var total_amount=0;
+        for(var x of records)
+        {
+            total_amount+=(x.package.price-(x.package.price*x.package.discount)/100);
+        }
+        if(total_amount>parseInt(total_amount))
+        {
+            total_amount=parseInt(total_amount)+1;
+        }
+        document.getElementById('total').innerText=total_amount;
+    }
+
+    async function placeOrder(total_amount)
+    {
+
+        var first_name=document.getElementById('first_name').value;
+        var last_name=document.getElementById('last_name').value;
+
+        //payment option value
+        var payment_mode='Online';
+        var transaction_id="tasegybj12cwe7ccvd";
+        var payment_status='Paid';
+
+        var mobile=document.getElementById('mobile').value;
+        var email=document.getElementById('email').value;
+
+        var date_time=document.getElementById('datetime').value;
+        //console.log(records);
+
+        var res2=await fetch('/user/order',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                total_amount:total_amount,
+                first_name:first_name,
+                last_name:last_name,
+
+                mobile:mobile,
+                payment_mode:payment_mode,
+                email:email,
+                transaction_id:transaction_id,
+                date_time:date_time,
+                // payment_status:payment_status
+            })
+        })
+        var res2=await res2.json();
+        if(res2.error)
+        {
+            Qual.errordb("Error", res2.message);
+        }
+        else {
+
+            //fech order id from order and cart data
+            var res3=await fetch('/user/viewOrders');
+            res3=await res3.json();
+            var length=res3.length;
+            var records=res3.records;
+            var orderId=res3.records[records.length-1].id;
+            var res4=await fetch('/user/readcartdata');
+            res4=await res4.json();
+            //fill product values in order table
+            for(var x of res4.result)
+            {
+                var res5=await fetch('/user/order_details',{
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({
+                        orderId:orderId,
+                        packageId:x.packageId,
+                        price:x.package.price,
+                        discount:x.package.discount
+                    })
+                })
+                var res5=await res5.json();
+                if(res5.error)
+                {
+                    break;
+                }
+            }
+            if(res5.error)
+            {
+                Qual.errordb("Error", res5.message);
+            }
+            else
+            {
+                //empty cart data
+                var res6=await fetch('/user/emptycart',{method:'DELETE'});
+                res6=await res6.json();
+                if(res6.error)
+                {
+                    Qual.errordb("Error", res6.message);
+                }
+                else
+                {
+                    thankyou();
+                }
+            }
+        }
+    }
+
+    const PayNow = () => {
+
+        // console.log(amount);
+        if(document.getElementById('datetime').value) {
+
+            var amount = document.getElementById('total').innerText;
+            console.log(amount);
+            let options = {
+                key: "rzp_test_dRWiKHS7zr2Gki",
+                amount: amount * 100,
+                name: "SUPER CUTS",
+                description: "Payment Gateway",
+                image:
+                    "https://cdn3.vectorstock.com/i/1000x1000/98/22/logo-for-grocery-store-vector-21609822.jpg",
+                handler: function (response) {
+                    placeOrder(amount);
+                },
+                prefill: {
+                    name: "",
+                    email: "",
+                },
+                notes: {
+                    address: "",
+                },
+                theme: {
+                    color: "#942436",
+                },
+            };
+
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+        }
+        else
+        {
+            Qual.errordb("Error", "Please Select Date and Time");
+        }
+    }
+
+    function thankyou()
+    {
+        window.location.href='/user/thankyou';
+    }
+</script>
+</body>
+</html>

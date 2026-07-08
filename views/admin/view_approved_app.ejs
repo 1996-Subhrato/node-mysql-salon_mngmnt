@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- link css and js-->
+    <%- include('../partials/head_includes')%>
+</head>
+<body onload="fetchOrder()">
+<div class="page-inner">
+    <!--    header-->
+    <%-include('../partials/admin_header')%>
+    <!-- view order-->
+    <div class="container-fluid">
+        <div class="shopping-cart-area white-bg">
+        </div>
+        <div class="cart-main-area ptb-85 small-ptb-30 white-bg">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <h3 class="cart-heading text-center">Approved Appointment</h3>
+                        <hr>
+                        <form id="">
+                            <div class="table-content table-responsive wish">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                    <tr>
+                                        <th class="product-thumbnail">ID</th>
+
+                                        <!--                                        <th class="product-price">QUANTITY</th>-->
+                                        <th class="product-thumbnail">FIRST NAME</th>
+                                        <th class="product-name">LAST NAME</th>
+                                        <th class="product-price">EMAIL</th>
+                                        <!--                                        <th class="product-quantity">PASSWORD</th>-->
+                                        <th class="product-quantity">MOBILE</th>
+                                        <th class="product-subtotal">TOTAL AMOUNT</th>
+<!--                                        <th class="product-remove">PAYMENT MODE</th>-->
+<!--                                        <th class="product-remove">TRANSACTION ID</th>-->
+                                        <th class="product-remove">DATE TIME</th>
+<!--                                        <th class="product-price">PAYMENT STATUS</th>-->
+                                        <th class="product-name">STATUS</th>
+                                        <th>VIEW DETAILS</th>
+                                        <th>COMPLETE APP </th>
+<!--                                        <th>CANCEL </th>-->
+                                    </tr>
+                                    </thead>
+                                    <tbody id="table-body">
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="exampleModal">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title fs-5" id="exampleModalLabel">Order-Detail</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">X</button>
+                </div>
+                <div class="modal-body">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <!--                                        <h1 class="cart-heading text-center">PENDING ORDERS</h1>-->
+                                <form id="">
+                                    <div class="table-content table-responsive wish">
+                                        <table class="table table-bordered table-striped">
+                                            <thead>
+                                            <tr>
+                                                <th class="product-thumbnail">PHOTO</th>
+                                                <th class="product-thumbnail">PACKAGE NAME</th>
+                                                <th class="product-name">PRICE</th>
+                                                <th class="product-quantity">DISCOUNT</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="table-body2">
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <%-include('../partials/footer')%>
+</div>
+<%- include('../partials/body_includes')%>
+<script src="/js/jquery.min.js"></script>
+<script src="/js/jquery-validation/dist/jquery.validate.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/cosmogicofficial/quantumalert@latest/minfile/quantumalert.js" charset="utf-8"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="/js/email.js"></script>
+<script>
+    async function fetchOrder()
+    {
+        var res=await fetch('/admin/viewapprovedOrders');
+        res=await res.json();
+        var records=res.records;
+        //console.log(records);
+        var html=``;
+        for(var x of records)
+        {
+            html+=`<tr>`;
+            html+=`<td>${x.id} </td>`;
+            html+=`<td>${x.first_name} </td>`;
+            html+=`<td>${x.last_name} </td>`;
+            html+=`<td>${x.email}</td>`
+            html+=`<td>${x.mobile} </td>`;
+            html+=`<td>${x.total_amount} </td>`;
+            // html+=`<td>${x.payment_mode} </td>`;
+            // html+=`<td>${x.transaction_id}</td>`
+            html+=`<td>${x.date_time} </td>`;
+            // html+=`<td>${x.payment_status} </td>`;
+            html+=`<td>${x.status} </td>`;
+            html+=`<td> <button type='button' data-bs-toggle='modal' data-bs-target='#exampleModal' onclick='fetchOrderDetails(${x.id})' class="btn btn-info btn-sm">View</td>`;
+            html+=`<td><button type='button' onclick='changeStatus(${JSON.stringify(x)},"COMPLETED")' class='btn btn-success btn-sm'>Complete</button></td>`;
+            // html+=`<td><button type='button' onclick='changeStatus(${JSON.stringify(x)},"CANCELLED")' class='btn btn-danger btn-sm'>Cancel</button></td>`;
+            html+=`</tr>`;
+
+        }
+        document.getElementById("table-body").innerHTML=html;
+    }
+    async function fetchOrderDetails(id)
+    {
+        var res=await fetch('/admin/fetchOrderDetail/'+id);
+        res=await res.json();
+        var records=res.records;
+        var html=``;
+        for(var x of records)
+        {
+            html+=`<tr>`;
+            html+=`<td><img src='${x.package.photo}'> </td>`;
+            html+=`<td>${x.package.name} </td>`;
+            html+=`<td>${x.package.price} </td>`;
+            html+=`<td>${x.package.discount} </td>`;
+            html+=`</tr>`;
+
+        }
+        document.getElementById("table-body2").innerHTML=html;
+    }
+    async function changeStatus(x,status)
+    {
+        // console.log(x);
+        var id=x.id;
+        var name=x.first_name+" "+x.last_name;
+        var res=await fetch('/admin/updateApprovedStatus/'+id,
+            {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({
+                    status:status
+                })
+            });
+        res=await res.json();
+        sendMail(x.email,status,id,name);
+        fetchOrder();
+    }
+
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_includes')%>
+    <style>
+        /* Dashboard Card Styling */
+        .dashboard-card {
+            background-color: #4f0267; /* Dark black background */
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            padding: 20px;
+            height: 180px; /* Fixed height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            border: 1px solid #ffffff20; /* Subtle white border */
+        }
+
+        /* Add margin between rows */
+        .row {
+            margin-bottom: 25px; /* Increased spacing between rows */
+        }
+
+        /* Hover effect - White glow */
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
+            background-color: #262626; /* Slightly lighter black */
+        }
+
+        /* Icon Styling */
+        .dashboard-card i {
+            color: #ffffff; /* White icons */
+            margin-bottom: 10px;
+            font-size: 40px; /* Consistent icon size */
+        }
+
+        /* Text Styling */
+        .dashboard-card h4 {
+            font-size: 18px;
+            margin-top: 5px;
+            color: #f0f0f0; /* Soft white text */
+        }
+
+        /* Number Count Styling */
+        .dashboard-card p {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 5px;
+            color: #ffffff; /* Pure white for emphasis */
+        }
+
+        /* Grid System - Ensure 3 Columns per Row */
+        @media (min-width: 768px) {
+            .col-md-4 {
+                flex: 0 0 33.33%;
+                max-width: 33.33%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .col-md-4 {
+                flex: 0 0 50%;
+                max-width: 50%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .col-md-4 {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body onload="fetchdata()">
+<div class="page-inner">
+    <%-include('../partials/admin_header')%>
+
+    <div class="container m-5">
+        <div class="row g-4">
+            <div class="col-md-4 mb-3">
+                <div class="dashboard-card p-3">
+                    <h4 class="text-light">Categories</h4>
+                    <p id="categoryCount" class="fs-4" >0</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dashboard-card p-3">
+                    <h4 class="text-light">Packages</h4>
+                    <p id="packageCount" class="fs-4">0</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dashboard-card p-3">
+                    <h4 class="text-light">Complete Appointments</h4>
+                    <p id="completeAppointmentCount" class="fs-4">0</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dashboard-card p-3">
+                    <h4 class="text-light">Pending Appointments</h4>
+                    <p id="pendingAppointmentCount" class="fs-4">0</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dashboard-card p-3">
+                    <h4 class="text-light">Cancelled Appointments</h4>
+                    <p id="cancelledAppointmentCount" class="fs-4">0</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dashboard-card p-3">
+                    <h4 class="text-light">Approved Appointments</h4>
+                    <p id="approvedAppointmentCount" class="fs-4">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <%-include('../partials/footer')%>
+</div>
+<%-include('../partials/body_includes')%>
+<script>
+    async function fetchdata()
+    {
+        var res=await fetch('/admin/viewcategory');
+        res=await res.json();
+        document.getElementById("categoryCount").innerText=res.records.length;
+
+        res=await fetch('/admin/viewpackages');
+        res=await res.json();
+        document.getElementById("packageCount").innerText=res.records.length;
+
+        res=await fetch('/admin/viewPendingOrders');
+        res=await res.json();
+        document.getElementById("pendingAppointmentCount").innerText=res.records.length;
+
+        res=await fetch('/admin/viewapprovedOrders');
+        res=await res.json();
+        document.getElementById("approvedAppointmentCount").innerText=res.records.length;
+
+        res=await fetch('/admin/viewcancelOrders');
+        res=await res.json();
+        document.getElementById("cancelledAppointmentCount").innerText=res.records.length;
+
+        res=await fetch('/admin/viewcompleteOrders');
+        res=await res.json();
+        document.getElementById("completeAppointmentCount").innerText=res.records.length;
+
+
+    }
+</script>
+</body>
+</html>

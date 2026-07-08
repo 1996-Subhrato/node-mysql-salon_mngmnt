@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('partials/head_includes')%>
+    <style>
+
+        .pricing-card:hover
+        {
+            background-color: black;
+        }
+        .image{
+           width: 250px;
+            height: 150px;
+        }
+    </style>
+</head>
+<body >
+<div class="page-inner">
+    <%-include('partials/header')%>
+
+    <!-- INNER PAGE BANNER -->
+    <div class="wt-bnr-inr overlay-wraper bg-center" style="background-image:url(images/banner/2.jpg);">
+        <div class="overlay-main site-bg-secondry opacity-07"></div>
+        <div class="container">
+            <div class="wt-bnr-inr-entry">
+                <div class="banner-title-outer">
+                    <div class="banner-title-name">
+                        <h2 class="site-text-primary">Our Services</h2>
+                    </div>
+                </div>
+                <!-- BREADCRUMB ROW -->
+
+                <div>
+                    <ul class="wt-breadcrumb breadcrumb-style-2">
+                        <li><a href="javascript:void(0);">Home</a></li>
+                        <li>Services</li>
+                    </ul>
+                </div>
+
+                <!-- BREADCRUMB ROW END -->
+            </div>
+        </div>
+    </div>
+    <!-- INNER PAGE BANNER END -->
+
+    <!-- ALL SERVICES START -->
+    <div class="section-full p-t80 p-b50 bg-no-repeat bg-bottom-right" style="background-image:url(images/background/bubble-bg.png)">
+        <div class="container">
+            <div class="section-content">
+
+                <!-- TITLE START-->
+                <!-- TITLE END-->
+
+                <div class="row d-flex justify-content-center" id="card">
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ALL SERVICES SECTION END -->
+    <%-include('partials/footer')%>
+</div>
+<%-include('partials/body_includes')%>
+<script src="/addTocart.js"></script>
+<script src="/checkuser.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+
+    async function fetchCategories()
+    {
+        var res=await fetch('/fetchCategories');
+        res=await res.json();
+        var records=res.records;
+        var html=``;
+
+        for(var x of records)
+        {
+            html+=`<div class="col-lg-4 col-md-6 col-sm-12">
+                        <div class="icon-circle-box v-icon-effect bg-orange-light">
+                            <div class="wt-icon-box-wraper center p-b50  m-b30 corner-radius">
+                                <div class="">
+<!--                                            <span class="icon-cell">-->
+<!--                                                <i class="flaticon-haircut v-icon "></i>-->
+<!--                                            </span>-->
+                                        <img src="${x.photo}" class="image" width='200px'>
+                                </div>
+                                <div class="icon-content relative">
+                                    <h4 class="wt-tilte m-2">${x.name}</h4>
+                                    <p class="m-2 text-left ml-5"><b>Description :- ${x.description}</b></p>
+<!--                                    <button type="button" class="black btn btn-success" onclick="fetchPlans(${x.id})">Read More</button>-->
+                                    <a class="site-button-link black" onclick="fetchPlans(${x.id})">Read More</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+        }
+        document.getElementById("card").innerHTML=html;
+    }
+    async function fetchPlans(categoryId)
+    {
+        var res=await fetch('/fetchpackage/'+categoryId);
+        res=await res.json();
+        var records=res.records;
+        var html=``;
+
+        for(var x of records)
+        {
+            var discountedPrice=parseInt(x.price-((x.price*x.discount)/100));
+            html+=`<div class="col-lg-4 col-md-6 col-sm-12">
+                        <div class="icon-circle-box v-icon-effect bg-orange-light">
+                            <div class="wt-icon-box-wraper center p-b50  m-b30 corner-radius">
+                                <div class="">
+<!--                                            <span class="icon-cell">-->
+<!--                                                <i class="flaticon-haircut v-icon "></i>-->
+<!--                                            </span>-->
+                                        <a href="/detail/${x.id}"><img src="${x.photo}" class="image"></a>
+                                </div>
+                                <div class="icon-content relative">
+                                    <h4 class="wt-tilte m-2">${x.name}</h4>
+                                    <p class="m-2 text-left ml-5"><b>KIT :- ${x.kit}</b></p>
+                                    <p class="m-2 text-left ml-5"><b>PRICE :- Rs. <strike>${x.price}</strike> ${discountedPrice} (${x.discount}%off)</b></p>
+<!--                                    <p class="m-2 text-left ml-5"><b>DISCOUNT :- </b></p>-->
+                                    <button type="button" class="input-group-text nl-search-btn text-black site-bg-secondry offset-md-2" onclick="checkUser(${x.id})">+Add to Cart</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+        }
+        document.getElementById("card").innerHTML=html;
+    }
+    async function checkUser(id)
+    {
+        var res=await fetch('/user/token');
+        res=await res.json();
+        if(res.error)
+        {
+            window.location.href='/user/login';
+        }
+        else
+        {
+            addtoCart(id);
+        }
+    }
+    // $(document).ready(()=>
+    // {
+    //     checkuser();
+    // });
+    window.onload = function() {
+        checkuser();
+        fetchCategories();
+    };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_includes')%>
+    <style>
+        input {
+            border: 1px solid #b1aeae !important;
+            border-radius: 6px !important;
+        }
+        .image{
+
+            width:200px;
+            height:120px;
+        }
+        .form-select {
+            display: block;
+            width: 100%;
+            padding: 0.375rem 2.25rem 0.375rem 0.75rem;
+            font-size: 1rem;
+            font-weight: 400;
+            line-height: 1.5;
+            color: #212529;
+            background-color: #fff;
+            background-clip: padding-box;
+            border: 1px solid #ced4da;
+            border-radius: 0.375rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-select:focus {
+            border-color: #86b7fe;
+            outline: 0;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+
+        .form-select:disabled {
+            background-color: #e9ecef;
+            opacity: 1;
+        }
+
+        .form-select.w-50 {
+            width: 50% !important;
+        }
+
+        .ml-3 {
+            margin-left: 1rem !important;
+        }
+    </style>
+</head>
+<body onload="viewPackages()">
+<div class="page-inner">
+    <%-include('../partials/admin_header')%>
+<!--    addpackages-->
+    <div class="container mt-5 w-50">
+        <div class="card shadow p-4">
+            <h3 class="text-center mb-4">Create Salon Package</h3>
+            <form id="form">
+                <div class="mb-3">
+                    <label for="category" class="form-label fw-bold">Select Category</label>
+                    <select id="category" class="form-select w-100" name="category">
+
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="name" class="form-label fw-bold">Package Name</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Enter package name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="kit" class="form-label fw-bold">Kit</label>
+                    <input type="text" class="form-control" id="kit" name="kit" placeholder="Enter kit name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="price" class="form-label fw-bold">Price</label>
+                    <input type="text" class="form-control" id="price" name="price" placeholder="Enter Price" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="discount" class="form-label fw-bold">Discount</label>
+                    <input type="number" class="form-control" id="discount" name="discount" placeholder="Enter package fees" required>
+                </div>
+                <div class="mb-3">
+                    <label for="photo" class="form-label fw-bold">Upload Photo</label>
+                    <input type="file" class="form-control" id="photo" accept="image/*" required>
+                </div>
+                <button type="button" class="btn  btn-secondary w-100 fw-bold" onclick="addPackage()">Submit</button>
+            </form>
+        </div>
+    </div>
+
+    <!--view packages-->
+    <div class="container-fluid m-3">
+        <div class="shopping-cart-area white-bg">
+        </div>
+        <div class="cart-main-area ptb-85 small-ptb-30 white-bg">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <h4 class="cart-heading ">VIEW PACKAGES</h4>
+                        <hr>
+                        <form id="">
+                            <div class="table-content table-responsive wish">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                    <tr>
+                                        <th >ID</th>
+                                        <th >CATEGORY NAME</th>
+                                        <th >PACKAGE NAME</th>
+                                        <th> KIT</th>
+                                        <th>PRICE </th>
+                                        <th>DISCOUNT </th>
+                                        <th>DISCOUNTED PRICE</th>
+                                        <th>PHOTO</th>
+                                        <th>Action</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="table-body">
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%-include('../partials/footer')%>
+</div>
+<%-include('../partials/body_includes')%>
+<script>
+    async function fetchCategories()
+    {
+        var res=await fetch('/admin/viewcategory');
+        res=await res.json();
+        var records=res.records;
+        // console.log(records);
+        html=`<option value="">Select Category</option>`;
+        for(x of records)
+        {
+            html+=`<option value="${x.id}">${x.name}</option>`;
+        }
+        document.getElementById("category").innerHTML=html;
+    }
+    async function addPackage()
+    {
+        if($('#form').valid())
+        {
+            var name = document.getElementById("name").value;
+            var kit = document.getElementById('kit').value;
+            var price = document.getElementById('price').value;
+            var discount = document.getElementById('discount').value;
+            var photo = document.getElementById('photo').files[0];
+            var categoryId=document.getElementById('category').value;
+            var formdata = new FormData();
+
+            formdata.append('name', name);
+            formdata.append('kit', kit);
+            formdata.append('price', price);
+            formdata.append('discount', discount);
+            formdata.append('categoryId',categoryId);
+            formdata.append('photo', photo);
+
+            var res = await fetch('/admin/package', {
+                method: 'POST',
+                body: formdata
+            });
+            res = await res.json();
+            if (res.error)
+            {
+                Qual.errordb("Error", res.message);
+            }
+            else
+            {
+                Qual.successdb("Success", res.message);
+                document.getElementById('form').reset();
+                viewPackages();
+            }
+        }
+    }
+    async function viewPackages()
+    {
+        fetchCategories();
+        var res=await fetch('/admin/viewpackages');
+        res=await res.json();
+        var records=res.records;
+        //console.log(records);
+
+        var html=``;
+        for(var x of records)
+        {
+            var discountedPrice=parseInt(x.price-(x.price*x.discount/100));
+            html+=`<tr>`;
+            html+=`<td>${x.id} </td>`;
+            html+=`<td>${x.category.name} </td>`;
+            html+=`<td>${x.name} </td>`;
+            html+=`<td>${x.kit} </td>`;
+            html+=`<td>${x.price} </td>`;
+            html+=`<td>${x.discount} </td>`;
+            html+=`<td>${discountedPrice} </td>`;
+            html+=`<td><img src='${x.photo}' class='image'> </td>`;
+            html+=`<td> <button type="button" onclick="deletePackage(${x.id})" class="m-3" ><i class="fa fa-remove" style="font-size:24px"></i></button></td>`;
+            // html+=`<td> <button type='button' data-bs-toggle='modal' data-bs-target='#exampleModal' onclick='showDataInModal(${JSON.stringify(x)})' class="btn btn-success btn-sm"><i class="fa fa-edit" style="font-size:24px"></i></td>`;
+            html+=`</tr>`;
+
+        }
+        document.getElementById("table-body").innerHTML=html;
+    }
+    async function deletePackage(id)
+    {
+        var res=await fetch('/admin/deletepackage/'+id,{method:'DELETE'});
+        res=await res.json();
+        viewPackages();
+    }
+</script>
+</body>
+</html>
